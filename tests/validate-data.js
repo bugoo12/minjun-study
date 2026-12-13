@@ -33,9 +33,10 @@ ok('vocabulary validation done');
 // math config
 const mc = JSON.parse(fs.readFileSync(path.join(base,'data','math-config.json'),'utf8'));
 if(!Array.isArray(mc.units)) fail('units missing');
-if(mc.problemsPerDay !== 20) fail('problemsPerDay != 20');
+if(mc.problemsPerDay !== 15) fail('problemsPerDay != 15');
 const totalDiff = (mc.difficulty.easy||0)+(mc.difficulty.normal||0)+(mc.difficulty.hard||0);
-if(totalDiff !== 20) fail('difficulty counts sum != 20');
+if(totalDiff !== 15) fail('difficulty counts sum != 15');
 ok('math-config validation done');
 
 if(process.exitCode) process.exit(process.exitCode);
+

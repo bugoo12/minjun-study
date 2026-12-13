@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node tests/validate-data.js && node tests/run-tests.js",
+    "test": "node tests/validate-data.js && node tests/run-tests.js && node tests/grade5-tests.js",
     "serve": "python -m http.server 8765"
   }
 }
+

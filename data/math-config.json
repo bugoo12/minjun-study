@@ -1,44 +1,14 @@
 {
   "version": "1.0.0",
-  "contentVersion": "2026-11-21-late",
+  "contentVersion": "2026-12-14-grade5-unit1",
   "title": "민준이의 매일 공부",
-  "grade": "초등 4학년 2학기",
+  "grade": "초등 5학년 1학기",
   "units": [
     {
-      "id": "fraction",
-      "name": "분수의 덧셈과 뺄셈",
+      "id": "mixed",
+      "name": "1단원 자연수의 혼합 계산",
       "enabledByDefault": true,
-      "weight": 2
-    },
-    {
-      "id": "triangle",
-      "name": "삼각형",
-      "enabledByDefault": true,
-      "weight": 2
-    },
-    {
-      "id": "decimal",
-      "name": "소수의 덧셈과 뺄셈",
-      "enabledByDefault": true,
-      "weight": 2
-    },
-    {
-      "id": "quadrilateral",
-      "name": "사각형",
-      "enabledByDefault": true,
-      "weight": 5
-    },
-    {
-      "id": "linegraph",
-      "name": "꺾은선그래프",
-      "enabledByDefault": true,
-      "weight": 5
-    },
-    {
-      "id": "polygon",
-      "name": "다각형",
-      "enabledByDefault": true,
-      "weight": 5
+      "weight": 1
     }
   ],
   "difficulty": {

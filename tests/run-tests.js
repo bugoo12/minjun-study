@@ -48,7 +48,7 @@ settings.units = {}; (mc.units||[]).forEach(u=>{ settings.units[u.id]=true; });
 const d1 = '2025-03-15';
 const p1 = sandbox.MathGen.generate(d1, settings);
 const p2 = sandbox.MathGen.generate(d1, settings);
-assert(p1.length === 20, '20 problems');
+assert(p1.length === 15, '15 problems');
 assert(JSON.stringify(p1) === JSON.stringify(p2), 'deterministic same date');
 const p3 = sandbox.MathGen.generate('2025-03-16', settings);
 assert(JSON.stringify(p1) !== JSON.stringify(p3), 'different date different set');
@@ -56,14 +56,14 @@ assert(JSON.stringify(p1) !== JSON.stringify(p3), 'different date different set'
 // Difficulty counts
 const counts = {easy:0, normal:0, hard:0};
 p1.forEach(p=> counts[p.difficulty]++);
-assert(counts.easy === 8 && counts.normal === 8 && counts.hard === 4, 'difficulty counts 8/8/4');
+assert(counts.easy === 3 && counts.normal === 8 && counts.hard === 4, 'difficulty counts 3/8/4');
 
 // Groups
-for(let g=1;g<=4;g++){ assert(p1.filter(p=>p.group===g).length===5, `group ${g} has 5`); }
+for(let g=1;g<=3;g++){ assert(p1.filter(p=>p.group===g).length===5, `group ${g} has 5`); }
 
 // Unique ids
 const ids = new Set(p1.map(p=>p.id));
-assert(ids.size === 20, 'unique ids');
+assert(ids.size === 15, 'unique ids');
 
 // Math grading
 // fraction equivalent
@@ -102,7 +102,7 @@ let bad = 0;
 for(let i=0;i<30;i++){
   const d = sandbox.DateUtil.addDays('2025-01-01', i);
   const pp = sandbox.MathGen.generate(d, settings);
-  if(pp.length !== 20){ bad++; console.error('bad count', d, pp.length); }
+  if(pp.length !== 15){ bad++; console.error('bad count', d, pp.length); }
   // check each problem has answer
   pp.forEach(p=>{ if(!p.answer || !p.answer.kind){ bad++; console.error('bad answer', d, p.id); } });
   // check decimal scaled consistency
@@ -144,4 +144,5 @@ for(let day=0;day<365;day++){
   if(p.answer.kind==='choice') A(p.options.includes(p.answer.value));
  }
 }
-console.log('Regression checks passed: overdue reviews, honest completion, 365 days / 7300 math questions.');
+console.log('Regression checks passed: overdue reviews, honest completion, 365 days / 5475 math questions.');
+

@@ -30,9 +30,9 @@
     const st = global.Storage.get();
     // Apply the new recommended difficulty once; retain all learning records.
     st.meta = st.meta || {};
-    if(st.meta.mathProfile !== '2026-11-21-late'){
+    if(st.meta.mathProfile !== '2026-12-14-grade5-unit1'){
       st.settings.difficulty = {...(global.MathConfig.difficulty || {easy:3,normal:8,hard:4})};
-      st.meta.mathProfile = '2026-11-21-late';
+      st.meta.mathProfile = '2026-12-14-grade5-unit1';
       global.Storage.save();
     }
     if(global.MathConfig.units){
@@ -166,12 +166,13 @@
   // ---------- Math ----------
   function unitName(id){
     const u = (global.MathConfig.units||[]).find(x=>x.id===id);
-    return u? u.name : id;
+    return u? u.name : ({fraction:'분수의 덧셈과 뺄셈',triangle:'삼각형',decimal:'소수의 덧셈과 뺄셈',quadrilateral:'사각형',linegraph:'꺾은선그래프',polygon:'다각형'}[id] || id);
   }
   function diffLabel(d){ return d==='easy'?'쉬움': d==='hard'?'도전':'보통'; }
 
   function ensureMathSet(date){
     const st = global.Storage.get();
+    global.Storage.prepareMathCurriculum(date, global.MathConfig.units.map(u=>u.id));
     if(st.mathSets[date]){
       const existing = st.mathSets[date];
       const started = Object.values(existing.answers).some(a=>a.attempts>0 || a.completed);
@@ -179,6 +180,7 @@
     }
     const settings = JSON.parse(JSON.stringify(st.settings));
     const cfg = global.MathConfig;
+    settings.units = Object.fromEntries(cfg.units.map(u=>[u.id, st.settings.units[u.id] !== false]));
     const wmap = {};
     (cfg.units||[]).forEach(u=>{ wmap[u.id]=u.weight; });
     const unitIds=(cfg.units||[]).map(u=>u.id);
@@ -685,6 +687,8 @@
       const done = Object.values(ms.answers).filter(a=>a.completed).length;
       html += `<p>수학: ${done}/${ms.problems.length} ${ms.completed?'✅':''}</p>`;
     } else html += `<p>수학: 기록 없음</p>`;
+    const archived = (st.mathArchives||{})[dateStr] || [];
+    archived.forEach(old=>{ html += `<p>이전 단원 기록: ${Object.values(old.answers).filter(a=>a.completed).length}/${old.problems.length}문제 (보관됨)</p>`; });
     if(es){
       const sum = global.English.progressSummary? (es? Object.values(es.progress).filter(p=>p.practiced).length : 0) : 0;
       html += `<p>영어: ${sum}/${Object.keys(es.progress).length} ${es.completed?'✅':''}</p>`;
@@ -834,6 +838,7 @@
 
   init();
 })();
+
 
 
 

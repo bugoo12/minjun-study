@@ -5,8 +5,8 @@
 
   function defaultSettings(){
     return {
-      units: { fraction:true, triangle:true, decimal:true, quadrilateral:true, linegraph:true, polygon:true },
-      difficulty: { easy:4, normal:4, hard:2 },
+      units: { mixed:true },
+      difficulty: { easy:3, normal:8, hard:4 },
       voiceName: null,
       voiceLang: null,
       rate: 1.0,
@@ -85,6 +85,19 @@
     save();
     return cache;
   }
-  global.Storage = { load, get, update, save, reset, exportJSON, importJSON, KEY, CONTENT_VERSION };
+  function prepareMathCurriculum(date, units){
+    const data=load(), old=data.mathSets[date];
+    if(!units.length || !old || old.problems.every(p=>units.includes(p.unit))) return;
+    data.mathArchives=data.mathArchives||{};
+    const list=data.mathArchives[date]=data.mathArchives[date]||[];
+    list.push(old);
+    const key=date+'#archive-'+list.length;
+    data.mathSets[key]=old;
+    data.reviewMath.forEach(item=>{if(item.date===date)item.date=key;});
+    delete data.mathSets[date];
+    save();
+  }
+  global.Storage = { prepareMathCurriculum, load, get, update, save, reset, exportJSON, importJSON, KEY, CONTENT_VERSION };
 })(window);
+
 

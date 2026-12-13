@@ -377,7 +377,47 @@
     return {unit:'polygon',difficulty:diff,type:'figure',prompt:'그림의 한 꼭짓점에서 그을 수 있는 대각선은 몇 개인가요?',figure:fig,answer:{kind:'int',value:n-3},solution:`꼭짓점 ${n}개 중 자기 자신과 이웃한 두 꼭짓점을 제외하면 ${n-3}개입니다. 그림에 직접 선을 그어 확인해 보세요.`};
   }
 
+
+  // Grade 5, semester 1, unit 1. Original practice questions.
+  function genMixed(rng, diff){
+    const a=randInt(rng,3,12), b=randInt(rng,2,9), c=randInt(rng,2,8), d=randInt(rng,2,7);
+    const N=n=>({value:n});
+    const O=(op,left,right)=>({op,left:typeof left==='number'?N(left):left,right:typeof right==='number'?N(right):right});
+    const P=node=>({paren:node});
+    const show=node=>node.paren?'('+show(node.paren)+')':node.op?show(node.left)+' '+node.op+' '+show(node.right):String(node.value);
+    const templates=diff==='easy'?[
+      O('+',O('−',a+b,a),c), O('×',O('÷',a*b,b),c), O('−',a+b+c,P(O('+',b,c)))
+    ]:diff==='normal'?[
+      O('+',a,O('×',b,c)), O('−',a+b*c,O('×',b,c)),
+      O('+',O('÷',a*b,b),c), O('×',P(O('+',a,b)),c),
+      O('÷',P(O('−',a*b+c,c)),b), O('+',O('×',a,b),O('÷',c*d,d))
+    ]:[
+      O('−',O('×',P(O('+',a,b)),c),O('÷',d*c,c)),
+      O('+',O('÷',P(O('−',a*b+c,c)),b),O('×',c,d)),
+      O('×',O('÷',a*b,b),P(O('+',c,d))),
+      O('÷',P(O('+',a*b,c*b)),b)
+    ];
+    const type=randInt(rng,0,templates.length-1), tree=templates[type];
+    const steps=['계산 순서: 괄호 안을 먼저, 그다음 곱셈·나눗셈, 마지막으로 덧셈·뺄셈을 해요. 같은 순서의 계산끼리는 왼쪽부터 해요.'];
+    function solve(node){
+      if(node.paren){steps.push('괄호 안 '+show(node.paren)+'부터 계산해요.');return solve(node.paren);}
+      if(!node.op)return node.value;
+      const x=solve(node.left), y=solve(node.right);
+      const v=node.op==='+'?x+y:node.op==='−'?x-y:node.op==='×'?x*y:x/y;
+      steps.push(x+' '+node.op+' '+y+' = '+v+'예요.');return v;
+    }
+    const value=solve(tree), expression=show(tree);
+    let prompt='계산하세요: '+expression+' = ?';
+    if(diff==='hard' && type===3){
+      prompt='연필이 한 상자에 '+a+'자루씩 '+b+'상자, 다른 상자에 '+c+'자루씩 '+b+'상자 있습니다. 모두 모아 '+b+'명에게 똑같이 나누면 한 명이 몇 자루를 받나요?';
+      steps.splice(1,0,'두 종류의 연필 수를 각각 곱한 뒤 더하고, 전체를 사람 수로 나누어요. 식: '+expression);
+    }
+    steps.push('곱셈을 항상 나눗셈보다 먼저 하거나, 덧셈을 항상 뺄셈보다 먼저 하는 것은 아니에요. 같은 순서끼리는 왼쪽부터인지 확인해요.');
+    return {unit:'mixed',difficulty:diff,type:diff==='hard'&&type===3?'word':'calc',prompt,expression,figure:null,answer:{kind:'int',value},solution:expression+' = '+value,explanationSteps:steps};
+  }
+
   const GEN = {
+    mixed: genMixed,
     fraction: genFraction,
     triangle: genTriangle,
     decimal: genDecimal,
@@ -390,12 +430,12 @@
     const dateIndex = global.DateUtil.dateToIndex(dateStr);
     const seed = (dateIndex*1000003 + hashStr(JSON.stringify(settings))) >>> 0;
     const rng = mulberry32(seed);
-    const enabledUnits = Object.keys(settings.units||{}).filter(u=>settings.units[u]);
+    const enabledUnits = Object.keys(settings.units||{}).filter(u=>settings.units[u] && GEN[u]);
     const weights = {};
     // read weights from config? passed in settings? We'll accept config via settings._weights or default
     const wmap = settings._weights || {fraction:4,triangle:3,decimal:4,quadrilateral:3,linegraph:3,polygon:3};
     enabledUnits.forEach(u=>{ weights[u]=wmap[u]||1; });
-    if(enabledUnits.length===0){ enabledUnits.push('fraction'); weights.fraction=1; }
+    if(enabledUnits.length===0){ enabledUnits.push('mixed'); weights.mixed=1; }
     const total = settings._problemsPerDay || 15;
     const counts = allocCounts(weights, total);
     // build unit list
@@ -420,7 +460,7 @@
       const unit = unitList[i];
       const diff = diffList[i];
       const p = GEN[unit](rng, diff);
-      p.id = `m-${dateStr}-${String(i+1).padStart(2,'0')}`;
+      p.id = `m-${unit}-${dateStr}-${String(i+1).padStart(2,'0')}`;
       p.group = Math.floor(i/5)+1;
       p.index = i;
       problems.push(p);
@@ -430,6 +470,7 @@
 
   global.MathGen = { generate, gcd, fracStr, mulberry32 };
 })(window);
+
 
 
 
